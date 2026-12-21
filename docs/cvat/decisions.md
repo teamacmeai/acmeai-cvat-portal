@@ -32,10 +32,8 @@ Status: every item is a **DEFAULT** chosen so work is never blocked. Change one 
 - At 11 h: warning on screen. At 12 h: task is flagged overdue and a Slack/Discord alert is sent.
 - Expiry never locks, unassigns or deletes anything. The coordinator decides what happens next.
 
-## Alerts (default)
-- Events: task submitted, task returned, task overdue.
-- Channel: Discord or Slack, set by webhook URL in `.env`. If the URL is empty, alerts are off.
-- Messages contain task name and ids only. No images and no annotation content.
+## Notifications
+- No Discord, Slack or other external alerts. Returned and overdue tasks are shown inside the app (badges in the task list and in analytics).
 
 ## Exports (default)
 - Exact CVAT export format names on this server (use these strings exactly, from /api/server/annotation/formats):
