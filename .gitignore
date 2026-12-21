@@ -1,0 +1,45 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# Python (services/workflow)
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets and local config (keep .env.example committed)
+.env
+.env.*
+!.env.example
+COMMIT_MESSAGES.md
+IMPLEMENTATION_PLAN.md
+PROMPTS.md
+PROGRESS.md
+
+# Test output
+playwright-report/
+test-results/
+blob-report/
+
+# Backups and data: never commit these
+backups/
+*.sql
+*.dump
+*.bak
+media/
+data/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log

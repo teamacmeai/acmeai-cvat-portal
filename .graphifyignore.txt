@@ -1,0 +1,37 @@
+# Secrets and data: must never go to the graphify API
+.env
+.env.*
+pilot.env
+backups/
+media/
+data/
+*.sql
+*.dump
+
+# Large or generated files that add cost but little value
+docs/cvat/schema.yaml
+docs/cvat/api-subset.yaml
+docs/cvat/samples/
+node_modules/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+*.lock
+package-lock.json
+*.min.js
+*.map
+
+# Images, video and binaries
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.mp4
+*.zip
+
+# Output of graphify itself
+graphify-out/
+.git/

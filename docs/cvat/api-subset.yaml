@@ -1,0 +1,3738 @@
+openapi: 3.0.3
+info:
+  title: CVAT API subset
+  version: 2.84.1 (2.0)
+paths:
+  /api/auth/login:
+    post:
+      operationId: auth_create_login
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginSerializerExRequest'
+        required: true
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/Token'
+  /api/auth/logout:
+    post:
+      operationId: auth_create_logout
+      tags:
+      - auth
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/RestAuthDetail'
+  /api/jobs:
+    get:
+      operationId: jobs_list
+      parameters:
+      - name: X-Organization
+        in: header
+        schema:
+          type: string
+        allowEmptyValue: true
+      - name: assignee
+        in: query
+        schema:
+          type: string
+      - name: dimension
+        in: query
+        schema:
+          type: string
+          enum:
+          - 1d
+          - 2d
+          - 3d
+      - name: filter
+        required: false
+        in: query
+        schema:
+          type: string
+      - name: media_type
+        in: query
+        schema:
+          type: string
+          enum:
+          - image
+          - point_cloud
+          - audio
+      - name: mode
+        in: query
+        schema:
+          type: string
+          enum:
+          - annotation
+          - interpolation
+      - name: org
+        in: query
+        schema:
+          type: string
+        allowEmptyValue: true
+      - name: org_id
+        in: query
+        schema:
+          type: integer
+        allowEmptyValue: true
+      - name: page
+        required: false
+        in: query
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        schema:
+          type: integer
+      - name: parent_job_id
+        in: query
+        schema:
+          type: integer
+      - name: project_id
+        in: query
+        schema:
+          type: integer
+      - name: project_name
+        in: query
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        schema:
+          type: string
+      - name: sort
+        required: false
+        in: query
+        schema:
+          type: string
+      - name: stage
+        in: query
+        schema:
+          type: string
+          enum:
+          - annotation
+          - validation
+          - acceptance
+      - name: state
+        in: query
+        schema:
+          type: string
+          enum:
+          - new
+          - in progress
+          - completed
+          - rejected
+      - name: task_id
+        in: query
+        schema:
+          type: integer
+      - name: task_name
+        in: query
+        schema:
+          type: string
+      - name: type
+        in: query
+        schema:
+          type: string
+          enum:
+          - annotation
+          - ground_truth
+          - replica
+      tags:
+      - jobs
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/PaginatedJobReadList'
+    post:
+      operationId: jobs_create
+      tags:
+      - jobs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobWriteRequest'
+            examples:
+              CreateGtJobWithRandom10Frames:
+                value:
+                  type: ground_truth
+                  task_id: 42
+                  frame_selection_method: random_uniform
+                  frame_count: 10
+                  random_seed: 1
+              CreateGtJobWithRandom15%Frames:
+                value:
+                  type: ground_truth
+                  task_id: 42
+                  frame_selection_method: random_uniform
+                  frame_share: 0.15
+                  random_seed: 1
+              CreateGtJobWith3RandomFramesInEachJob:
+                value:
+                  type: ground_truth
+                  task_id: 42
+                  frame_selection_method: random_per_job
+                  frames_per_job_count: 3
+                  random_seed: 1
+              CreateGtJobWith20%RandomFramesInEachJob:
+                value:
+                  type: ground_truth
+                  task_id: 42
+                  frame_selection_method: random_per_job
+                  frames_per_job_share: 0.2
+                  random_seed: 1
+              CreateGtJobWithManualFrameSelection:
+                value:
+                  type: ground_truth
+                  task_id: 42
+                  frame_selection_method: manual
+                  frames:
+                  - 1
+                  - 5
+                  - 10
+                  - 18
+              CreateAReplicaJob:
+                value:
+                  type: replica
+                  task_id: 17
+                  parent_job_id: 42
+        required: true
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/JobRead'
+  /api/jobs/{id}:
+    get:
+      operationId: jobs_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - jobs
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/JobRead'
+    patch:
+      operationId: jobs_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - jobs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedJobWriteRequest'
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/JobRead'
+    delete:
+      operationId: jobs_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - jobs
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '204': {}
+  /api/jobs/{id}/annotations/:
+    get:
+      operationId: jobs_retrieve_annotations
+      parameters:
+      - in: query
+        name: action
+        schema:
+          type: string
+        deprecated: true
+      - in: query
+        name: cloud_storage_id
+        schema:
+          type: integer
+        deprecated: true
+      - in: query
+        name: filename
+        schema:
+          type: string
+        deprecated: true
+      - in: query
+        name: format
+        schema:
+          type: string
+        deprecated: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: location
+        schema:
+          type: string
+          enum:
+          - cloud_storage
+          - local
+        deprecated: true
+      tags:
+      - jobs
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/LabeledData'
+        '410': {}
+    post:
+      operationId: jobs_create_annotations
+      parameters:
+      - in: query
+        name: cloud_storage_id
+        schema:
+          type: integer
+      - in: query
+        name: filename
+        schema:
+          type: string
+      - in: query
+        name: format
+        schema:
+          type: string
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: import_mode
+        schema:
+          type: string
+          enum:
+          - append
+          - replace
+          default: replace
+      - in: query
+        name: location
+        schema:
+          type: string
+          enum:
+          - cloud_storage
+          - local
+      - in: query
+        name: use_default_location
+        schema:
+          type: boolean
+          default: true
+        deprecated: true
+      tags:
+      - jobs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnotationFileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AnnotationFileRequest'
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '201': {}
+        '202':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/RqId'
+        '405': {}
+    put:
+      operationId: jobs_update_annotations
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - jobs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LabeledDataRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LabeledDataRequest'
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '200': {}
+    patch:
+      operationId: jobs_partial_update_annotations
+      parameters:
+      - in: query
+        name: action
+        schema:
+          type: string
+          enum:
+          - create
+          - delete
+          - update
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - jobs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLabeledDataRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedLabeledDataRequest'
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '200': {}
+    delete:
+      operationId: jobs_destroy_annotations
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - jobs
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '204': {}
+  /api/jobs/{id}/data:
+    get:
+      operationId: jobs_retrieve_data
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: index
+        schema:
+          type: integer
+      - in: query
+        name: number
+        schema:
+          type: integer
+      - in: query
+        name: quality
+        schema:
+          type: string
+          enum:
+          - compressed
+          - original
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - chunk
+          - context_image
+          - frame
+        required: true
+      tags:
+      - jobs
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          headers:
+            X-Checksum:
+              schema:
+                type: string
+            X-Chunk-Size:
+              schema:
+                type: integer
+            X-Updated-Date:
+              schema:
+                type: string
+                format: date-time
+          content:
+            application/vnd.cvat+json:
+              schema:
+                type: string
+                format: binary
+        '206':
+          headers:
+            X-Checksum:
+              schema:
+                type: string
+            X-Chunk-Size:
+              schema:
+                type: integer
+            X-Updated-Date:
+              schema:
+                type: string
+                format: date-time
+          content:
+            application/vnd.cvat+json:
+              schema:
+                type: string
+                format: binary
+        '416':
+          headers:
+            X-Chunk-Size:
+              schema:
+                type: integer
+  /api/jobs/{id}/data/meta:
+    get:
+      operationId: jobs_retrieve_data_meta
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - jobs
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/DataMetaRead'
+    patch:
+      operationId: jobs_partial_update_data_meta
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - jobs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedJobDataMetaWriteRequest'
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/DataMetaRead'
+  /api/labels:
+    get:
+      operationId: labels_list
+      parameters:
+      - in: header
+        name: X-Organization
+        schema:
+          type: string
+      - name: color
+        in: query
+        schema:
+          type: string
+      - name: filter
+        required: false
+        in: query
+        schema:
+          type: string
+      - in: query
+        name: job_id
+        schema:
+          type: integer
+      - name: name
+        in: query
+        schema:
+          type: string
+      - in: query
+        name: org
+        schema:
+          type: string
+      - in: query
+        name: org_id
+        schema:
+          type: integer
+      - name: page
+        required: false
+        in: query
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        schema:
+          type: integer
+      - name: parent
+        in: query
+        schema:
+          type: string
+      - name: parent_id
+        in: query
+        schema:
+          type: integer
+      - in: query
+        name: project_id
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        schema:
+          type: string
+      - name: sort
+        required: false
+        in: query
+        schema:
+          type: string
+      - in: query
+        name: task_id
+        schema:
+          type: integer
+      - name: type
+        in: query
+        schema:
+          type: string
+          enum:
+          - any
+          - cuboid
+          - ellipse
+          - mask
+          - points
+          - polygon
+          - polyline
+          - rectangle
+          - skeleton
+          - interval
+          - tag
+      tags:
+      - labels
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/PaginatedLabelList'
+  /api/labels/{id}:
+    get:
+      operationId: labels_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - labels
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/Label'
+    patch:
+      operationId: labels_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - labels
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLabelRequest'
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/Label'
+    delete:
+      operationId: labels_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - labels
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '204': {}
+  /api/projects:
+    get:
+      operationId: projects_list
+      parameters:
+      - name: X-Organization
+        in: header
+        schema:
+          type: string
+        allowEmptyValue: true
+      - name: assignee
+        in: query
+        schema:
+          type: string
+      - name: filter
+        required: false
+        in: query
+        schema:
+          type: string
+      - name: name
+        in: query
+        schema:
+          type: string
+      - name: org
+        in: query
+        schema:
+          type: string
+        allowEmptyValue: true
+      - name: org_id
+        in: query
+        schema:
+          type: integer
+        allowEmptyValue: true
+      - name: owner
+        in: query
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        schema:
+          type: string
+      - name: sort
+        required: false
+        in: query
+        schema:
+          type: string
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - annotation
+          - validation
+          - completed
+      tags:
+      - projects
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProjectReadList'
+    post:
+      operationId: projects_create
+      parameters:
+      - in: header
+        name: X-Organization
+        schema:
+          type: string
+      - in: query
+        name: org
+        schema:
+          type: string
+      - in: query
+        name: org_id
+        schema:
+          type: integer
+      tags:
+      - projects
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectWriteRequest'
+        required: true
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/ProjectRead'
+  /api/projects/{id}:
+    get:
+      operationId: projects_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - projects
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/ProjectRead'
+    patch:
+      operationId: projects_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - projects
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProjectWriteRequest'
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/ProjectRead'
+    delete:
+      operationId: projects_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - projects
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '204': {}
+  /api/requests/{id}:
+    get:
+      operationId: requests_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - requests
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/Request'
+  /api/requests/{id}/cancel:
+    post:
+      operationId: requests_create_cancel
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - requests
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '200': {}
+  /api/server/about:
+    get:
+      operationId: server_retrieve_about
+      tags:
+      - server
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/About'
+  /api/server/annotation/formats:
+    get:
+      operationId: server_retrieve_annotation_formats
+      tags:
+      - server
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/DatasetFormats'
+  /api/tasks:
+    get:
+      operationId: tasks_list
+      parameters:
+      - name: X-Organization
+        in: header
+        schema:
+          type: string
+        allowEmptyValue: true
+      - name: assignee
+        in: query
+        schema:
+          type: string
+      - name: dimension
+        in: query
+        schema:
+          type: string
+          enum:
+          - 1d
+          - 2d
+          - 3d
+      - name: filter
+        required: false
+        in: query
+        schema:
+          type: string
+      - name: media_type
+        in: query
+        schema:
+          type: string
+          enum:
+          - image
+          - point_cloud
+          - audio
+      - name: mode
+        in: query
+        schema:
+          type: string
+          enum:
+          - annotation
+          - interpolation
+      - name: name
+        in: query
+        schema:
+          type: string
+      - name: org
+        in: query
+        schema:
+          type: string
+        allowEmptyValue: true
+      - name: org_id
+        in: query
+        schema:
+          type: integer
+        allowEmptyValue: true
+      - name: owner
+        in: query
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        schema:
+          type: integer
+      - name: project_id
+        in: query
+        schema:
+          type: integer
+      - name: project_name
+        in: query
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        schema:
+          type: string
+      - name: sort
+        required: false
+        in: query
+        schema:
+          type: string
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - annotation
+          - validation
+          - completed
+      - name: subset
+        in: query
+        schema:
+          type: string
+      - name: tracker_link
+        in: query
+        schema:
+          type: string
+      - name: validation_mode
+        in: query
+        schema:
+          type: string
+          enum:
+          - gt
+          - gt_pool
+      tags:
+      - tasks
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTaskReadList'
+    post:
+      operationId: tasks_create
+      parameters:
+      - in: header
+        name: X-Organization
+        schema:
+          type: string
+      - in: query
+        name: org
+        schema:
+          type: string
+      - in: query
+        name: org_id
+        schema:
+          type: integer
+      tags:
+      - tasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskWriteRequest'
+        required: true
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/TaskRead'
+  /api/tasks/{id}:
+    get:
+      operationId: tasks_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - tasks
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/TaskRead'
+    patch:
+      operationId: tasks_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - tasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTaskWriteRequest'
+            examples:
+              UpdateTaskProperties:
+                value:
+                  name: string
+                  owner_id: 0
+                  assignee_id: 0
+                  bug_tracker: string
+                  subset: string
+                  target_storage:
+                    location: cloud_storage
+                    cloud_storage_id: 0
+                  source_storage:
+                    location: cloud_storage
+                    cloud_storage_id: 0
+              UpdateTaskLabels:
+                value:
+                  labels:
+                  - name: string
+                    color: string
+                    attributes: []
+                    deleted: false
+                    type: any
+                    svg: string
+                    sublabels:
+                    - name: string
+                      color: string
+                      attributes: []
+                      type: any
+                      has_parent: true
+              MoveTaskToAProject:
+                value:
+                  project_id: 0
+              TransferTaskToPersonalSandbox:
+                value:
+                  organization_id: null
+              TransferTaskToOrganization:
+                value:
+                  organization_id: 1
+              TransferAStorageLinkedTaskToAnOrganizationAndDetachStorages:
+                value:
+                  organization_id: 1
+                  source_storage:
+                    location: local
+                    cloud_storage_id: null
+                  target_storage:
+                    location: local
+                    cloud_storage_id: null
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/TaskRead'
+    delete:
+      operationId: tasks_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - tasks
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '204': {}
+  /api/tasks/{id}/dataset/export:
+    post:
+      operationId: tasks_create_dataset_export
+      parameters:
+      - in: query
+        name: cloud_storage_id
+        schema:
+          type: integer
+      - in: query
+        name: filename
+        schema:
+          type: string
+      - in: query
+        name: format
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: location
+        schema:
+          type: string
+          enum:
+          - cloud_storage
+          - local
+      - in: query
+        name: save_images
+        schema:
+          type: boolean
+          default: false
+      tags:
+      - tasks
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '202':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/RqId'
+        '405': {}
+        '409':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/RqId'
+  /api/users:
+    get:
+      operationId: users_list
+      parameters:
+      - name: X-Organization
+        in: header
+        schema:
+          type: string
+        allowEmptyValue: true
+      - name: filter
+        required: false
+        in: query
+        schema:
+          type: string
+      - name: first_name
+        in: query
+        schema:
+          type: string
+      - name: is_active
+        in: query
+        schema:
+          type: boolean
+      - name: last_name
+        in: query
+        schema:
+          type: string
+      - name: org
+        in: query
+        schema:
+          type: string
+        allowEmptyValue: true
+      - name: org_id
+        in: query
+        schema:
+          type: integer
+        allowEmptyValue: true
+      - name: page
+        required: false
+        in: query
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        schema:
+          type: string
+      - name: sort
+        required: false
+        in: query
+        schema:
+          type: string
+      - name: username
+        in: query
+        schema:
+          type: string
+      tags:
+      - users
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMetaUserList'
+  /api/users/self:
+    get:
+      operationId: users_retrieve_self
+      tags:
+      - users
+      security:
+      - tokenAuth: []
+      - accessTokenAuth: []
+      - sessionAuth: []
+        csrfAuth: []
+        csrfHeaderAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.cvat+json:
+              schema:
+                $ref: '#/components/schemas/MetaUser'
+components:
+  schemas:
+    MetaUser:
+      anyOf:
+      - $ref: '#/components/schemas/User'
+      - $ref: '#/components/schemas/BasicUser'
+    BasicUser:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+          readOnly: true
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+      required:
+      - username
+    User:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+          readOnly: true
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          title: Email address
+          maxLength: 254
+        groups:
+          type: array
+          items:
+            type: string
+        is_staff:
+          type: boolean
+          title: Staff status
+        is_superuser:
+          type: boolean
+          title: Superuser status
+        is_active:
+          type: boolean
+          title: Active
+        last_login:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+        has_analytics_access:
+          type: boolean
+          readOnly: true
+          nullable: true
+        cvat_usage_reason:
+          oneOf:
+          - $ref: '#/components/schemas/CvatUsageReasonEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        primary_role:
+          type: string
+          maxLength: 255
+        planned_activities:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlannedActivitiesEnum'
+          maxItems: 6
+        data_types:
+          type: array
+          items:
+            type: string
+            maxLength: 255
+          maxItems: 6
+        discovery_source:
+          type: string
+          maxLength: 255
+        email_verified:
+          type: boolean
+          nullable: true
+          readOnly: true
+        created_via:
+          readOnly: true
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/CreatedViaEnum'
+          - $ref: '#/components/schemas/NullEnum'
+      required:
+      - groups
+      - username
+    NullEnum:
+      enum:
+      - null
+    CreatedViaEnum:
+      enum:
+      - registration
+      - social
+      - sso
+      - ldap
+      - invitation
+      type: string
+    PlannedActivitiesEnum:
+      enum:
+      - set_up_projects
+      - annotate_data
+      - review_quality
+      - manage_annotators
+      - connect_models
+      - evaluate_for_organization
+      type: string
+    BlankEnum:
+      enum:
+      - ''
+    CvatUsageReasonEnum:
+      enum:
+      - work_project
+      - academic_research
+      - teaching_or_coursework
+      - personal_project
+      type: string
+    PaginatedMetaUserList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/MetaUser'
+    RqId:
+      type: object
+      properties:
+        rq_id:
+          type: string
+      required:
+      - rq_id
+    TaskRead:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+          readOnly: true
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        project_id:
+          type: integer
+          nullable: true
+        project_name:
+          type: string
+          nullable: true
+          readOnly: true
+        owner:
+          allOf:
+          - $ref: '#/components/schemas/BasicUser'
+          nullable: true
+        assignee:
+          allOf:
+          - $ref: '#/components/schemas/BasicUser'
+          nullable: true
+        bug_tracker:
+          type: string
+          readOnly: true
+        created_date:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_date:
+          type: string
+          format: date-time
+          readOnly: true
+        overlap:
+          type: integer
+          readOnly: true
+          nullable: true
+        segment_size:
+          type: integer
+          readOnly: true
+        initial_replicas:
+          type: integer
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/JobStatus'
+          readOnly: true
+        data_chunk_size:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          readOnly: true
+        data_original_chunk_type:
+          allOf:
+          - $ref: '#/components/schemas/ChunkType'
+          readOnly: true
+        data_compressed_chunk_type:
+          allOf:
+          - $ref: '#/components/schemas/ChunkType'
+          readOnly: true
+        data_cloud_storage_id:
+          type: integer
+          nullable: true
+          readOnly: true
+        guide_id:
+          type: integer
+          nullable: true
+        size:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          readOnly: true
+        image_quality:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          readOnly: true
+        data:
+          type: integer
+          nullable: true
+          readOnly: true
+        dimension:
+          type: string
+          readOnly: true
+        mode:
+          type: string
+          readOnly: true
+        media_type:
+          type: string
+          readOnly: true
+        subset:
+          type: string
+          readOnly: true
+        organization_id:
+          type: integer
+          readOnly: true
+          nullable: true
+        organization:
+          type: integer
+          readOnly: true
+          nullable: true
+          deprecated: true
+        target_storage:
+          allOf:
+          - $ref: '#/components/schemas/Storage'
+          nullable: true
+        source_storage:
+          allOf:
+          - $ref: '#/components/schemas/Storage'
+          nullable: true
+        jobs:
+          $ref: '#/components/schemas/JobsSummary'
+        labels:
+          $ref: '#/components/schemas/LabelsSummary'
+        assignee_updated_date:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        validation_mode:
+          type: string
+          nullable: true
+      required:
+      - jobs
+      - labels
+    LabelsSummary:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+          readOnly: true
+    JobsSummary:
+      type: object
+      properties:
+        count:
+          type: integer
+          default: 0
+        completed:
+          type: integer
+          nullable: true
+        validation:
+          type: integer
+          nullable: true
+        url:
+          type: string
+          format: uri
+          readOnly: true
+      required:
+      - completed
+      - validation
+    Storage:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        location:
+          $ref: '#/components/schemas/LocationEnum'
+        cloud_storage_id:
+          type: integer
+          nullable: true
+    LocationEnum:
+      enum:
+      - cloud_storage
+      - local
+      type: string
+    ChunkType:
+      enum:
+      - video
+      - imageset
+      - audio_mp3
+      type: string
+    JobStatus:
+      enum:
+      - annotation
+      - validation
+      - completed
+      type: string
+    PatchedTaskWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 256
+        project_id:
+          type: integer
+          nullable: true
+        owner_id:
+          type: integer
+          writeOnly: true
+          nullable: true
+        assignee_id:
+          type: integer
+          writeOnly: true
+          nullable: true
+        bug_tracker:
+          type: string
+          maxLength: 2000
+        labels:
+          type: array
+          items:
+            $ref: '#/components/schemas/PatchedLabelRequest'
+        subset:
+          type: string
+          maxLength: 64
+        target_storage:
+          $ref: '#/components/schemas/StorageRequest'
+        source_storage:
+          $ref: '#/components/schemas/StorageRequest'
+        organization_id:
+          type: integer
+          writeOnly: true
+          nullable: true
+    StorageRequest:
+      type: object
+      properties:
+        location:
+          $ref: '#/components/schemas/LocationEnum'
+        cloud_storage_id:
+          type: integer
+          nullable: true
+    PatchedLabelRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+        color:
+          type: string
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttributeRequest'
+          default: []
+        deleted:
+          type: boolean
+          writeOnly: true
+        type:
+          allOf:
+          - $ref: '#/components/schemas/LabelType'
+        svg:
+          type: string
+        sublabels:
+          type: array
+          items:
+            $ref: '#/components/schemas/SublabelRequest'
+    SublabelRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+        color:
+          type: string
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttributeRequest'
+          default: []
+        type:
+          allOf:
+          - $ref: '#/components/schemas/LabelType'
+        has_parent:
+          type: boolean
+      required:
+      - name
+    LabelType:
+      enum:
+      - any
+      - cuboid
+      - ellipse
+      - mask
+      - points
+      - polygon
+      - polyline
+      - rectangle
+      - skeleton
+      - interval
+      - tag
+      type: string
+    AttributeRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+        mutable:
+          type: boolean
+        input_type:
+          $ref: '#/components/schemas/InputTypeEnum'
+        default_value:
+          type: string
+          maxLength: 128
+        values:
+          type: array
+          items:
+            type: string
+            maxLength: 200
+        deleted:
+          type: boolean
+          writeOnly: true
+      required:
+      - input_type
+      - mutable
+      - name
+      - values
+    InputTypeEnum:
+      enum:
+      - checkbox
+      - radio
+      - number
+      - text
+      - select
+      type: string
+    TaskWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 256
+        project_id:
+          type: integer
+          nullable: true
+        owner_id:
+          type: integer
+          writeOnly: true
+          nullable: true
+        assignee_id:
+          type: integer
+          writeOnly: true
+          nullable: true
+        bug_tracker:
+          type: string
+          maxLength: 2000
+        overlap:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        segment_size:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        labels:
+          type: array
+          items:
+            $ref: '#/components/schemas/PatchedLabelRequest'
+        subset:
+          type: string
+          maxLength: 64
+        target_storage:
+          $ref: '#/components/schemas/StorageRequest'
+        source_storage:
+          $ref: '#/components/schemas/StorageRequest'
+        initial_replicas:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        consensus_replicas:
+          type: integer
+          minimum: 0
+          writeOnly: true
+          deprecated: true
+      required:
+      - name
+    PaginatedTaskReadList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaskRead'
+    DatasetFormats:
+      type: object
+      properties:
+        importers:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatasetFormat'
+        exporters:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatasetFormat'
+      required:
+      - exporters
+      - importers
+    DatasetFormat:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 64
+        ext:
+          type: string
+          maxLength: 64
+        version:
+          type: string
+          maxLength: 64
+        enabled:
+          type: boolean
+        dimension:
+          type: string
+          maxLength: 2
+      required:
+      - dimension
+      - enabled
+      - ext
+      - name
+      - version
+    About:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 128
+        description:
+          type: string
+          maxLength: 2048
+        version:
+          type: string
+          maxLength: 64
+        logo_url:
+          type: string
+        subtitle:
+          type: string
+          maxLength: 1024
+      required:
+      - description
+      - logo_url
+      - name
+      - subtitle
+      - version
+    Request:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/RequestStatus'
+        message:
+          type: string
+          readOnly: true
+        id:
+          type: string
+        operation:
+          $ref: '#/components/schemas/RequestDataOperation'
+        progress:
+          type: number
+          format: double
+          maximum: 1
+          minimum: 0
+          nullable: true
+          readOnly: true
+        created_date:
+          type: string
+          format: date-time
+        started_date:
+          type: string
+          format: date-time
+          nullable: true
+        finished_date:
+          type: string
+          format: date-time
+          nullable: true
+        expiry_date:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+        owner:
+          allOf:
+          - $ref: '#/components/schemas/UserIdentifiers'
+          readOnly: true
+        result_url:
+          type: string
+          format: uri
+          nullable: true
+        result_id:
+          type: integer
+          nullable: true
+      required:
+      - created_date
+      - id
+      - operation
+      - status
+    UserIdentifiers:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+      required:
+      - username
+    RequestDataOperation:
+      type: object
+      properties:
+        type:
+          type: string
+        target:
+          type: string
+        project_id:
+          type: integer
+          nullable: true
+        task_id:
+          type: integer
+          nullable: true
+        job_id:
+          type: integer
+          nullable: true
+        org_id:
+          type: integer
+          nullable: true
+        format:
+          type: string
+          nullable: true
+        function_id:
+          type: string
+          nullable: true
+        lightweight:
+          type: boolean
+          nullable: true
+      required:
+      - target
+      - type
+    RequestStatus:
+      enum:
+      - queued
+      - started
+      - failed
+      - finished
+      type: string
+    ProjectRead:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+          readOnly: true
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        owner:
+          allOf:
+          - $ref: '#/components/schemas/BasicUser'
+          readOnly: true
+          nullable: true
+        assignee:
+          allOf:
+          - $ref: '#/components/schemas/BasicUser'
+          readOnly: true
+          nullable: true
+        guide_id:
+          type: integer
+          nullable: true
+        bug_tracker:
+          type: string
+          readOnly: true
+        task_subsets:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        created_date:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_date:
+          type: string
+          format: date-time
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/JobStatus'
+          readOnly: true
+        dimension:
+          type: string
+          readOnly: true
+          nullable: true
+        organization:
+          type: integer
+          readOnly: true
+          nullable: true
+          deprecated: true
+        organization_id:
+          type: integer
+          readOnly: true
+          nullable: true
+        target_storage:
+          allOf:
+          - $ref: '#/components/schemas/Storage'
+          readOnly: true
+          nullable: true
+        source_storage:
+          allOf:
+          - $ref: '#/components/schemas/Storage'
+          readOnly: true
+          nullable: true
+        tasks:
+          $ref: '#/components/schemas/TasksSummary'
+        labels:
+          $ref: '#/components/schemas/LabelsSummary'
+        assignee_updated_date:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - labels
+      - tasks
+    TasksSummary:
+      type: object
+      properties:
+        count:
+          type: integer
+          default: 0
+        url:
+          type: string
+          format: uri
+          readOnly: true
+    PatchedProjectWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 256
+        labels:
+          type: array
+          items:
+            $ref: '#/components/schemas/PatchedLabelRequest'
+          writeOnly: true
+          default: []
+        owner_id:
+          type: integer
+          writeOnly: true
+          nullable: true
+        assignee_id:
+          type: integer
+          writeOnly: true
+          nullable: true
+        bug_tracker:
+          type: string
+          maxLength: 2000
+        target_storage:
+          allOf:
+          - $ref: '#/components/schemas/StorageRequest'
+          writeOnly: true
+        source_storage:
+          allOf:
+          - $ref: '#/components/schemas/StorageRequest'
+          writeOnly: true
+        organization_id:
+          type: integer
+          writeOnly: true
+          nullable: true
+    ProjectWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 256
+        labels:
+          type: array
+          items:
+            $ref: '#/components/schemas/PatchedLabelRequest'
+          writeOnly: true
+          default: []
+        owner_id:
+          type: integer
+          writeOnly: true
+          nullable: true
+        assignee_id:
+          type: integer
+          writeOnly: true
+          nullable: true
+        bug_tracker:
+          type: string
+          maxLength: 2000
+        target_storage:
+          allOf:
+          - $ref: '#/components/schemas/StorageRequest'
+          writeOnly: true
+        source_storage:
+          allOf:
+          - $ref: '#/components/schemas/StorageRequest'
+          writeOnly: true
+      required:
+      - name
+    PaginatedProjectReadList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProjectRead'
+    Label:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+          maxLength: 64
+        color:
+          type: string
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Attribute'
+          default: []
+        type:
+          allOf:
+          - $ref: '#/components/schemas/LabelType'
+        svg:
+          type: string
+        sublabels:
+          type: array
+          items:
+            $ref: '#/components/schemas/Sublabel'
+        project_id:
+          type: integer
+          nullable: true
+          readOnly: true
+        task_id:
+          type: integer
+          nullable: true
+          readOnly: true
+        parent_id:
+          type: integer
+          nullable: true
+          readOnly: true
+        has_parent:
+          type: boolean
+          readOnly: true
+      required:
+      - name
+    Sublabel:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+          maxLength: 64
+        color:
+          type: string
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Attribute'
+          default: []
+        type:
+          allOf:
+          - $ref: '#/components/schemas/LabelType'
+        has_parent:
+          type: boolean
+      required:
+      - name
+    Attribute:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+          maxLength: 64
+        mutable:
+          type: boolean
+        input_type:
+          $ref: '#/components/schemas/InputTypeEnum'
+        default_value:
+          type: string
+          maxLength: 128
+        values:
+          type: array
+          items:
+            type: string
+            maxLength: 200
+      required:
+      - input_type
+      - mutable
+      - name
+      - values
+    PaginatedLabelList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Label'
+    DataMetaRead:
+      type: object
+      properties:
+        chapters:
+          type: array
+          items:
+            $ref: '#/components/schemas/Chapter'
+          nullable: true
+        chunks_updated_date:
+          type: string
+          format: date-time
+        chunk_size:
+          type: integer
+          readOnly: true
+          nullable: true
+        size:
+          type: integer
+          readOnly: true
+        image_quality:
+          type: integer
+          maximum: 100
+          minimum: 0
+        start_frame:
+          type: integer
+          readOnly: true
+        stop_frame:
+          type: integer
+          readOnly: true
+        frame_filter:
+          type: string
+          readOnly: true
+        frames:
+          type: array
+          items:
+            $ref: '#/components/schemas/FrameMeta'
+          nullable: true
+        deleted_frames:
+          type: array
+          items:
+            type: integer
+            minimum: 0
+        included_frames:
+          type: array
+          items:
+            type: integer
+            minimum: 0
+          nullable: true
+        storage:
+          allOf:
+          - $ref: '#/components/schemas/StorageType'
+          readOnly: true
+        cloud_storage_id:
+          type: integer
+          nullable: true
+          readOnly: true
+      required:
+      - chunks_updated_date
+      - deleted_frames
+      - frames
+    StorageType:
+      enum:
+      - cloud_storage
+      - local
+      - share
+      type: string
+    FrameMeta:
+      type: object
+      properties:
+        width:
+          type: integer
+        height:
+          type: integer
+        name:
+          type: string
+          maxLength: 1024
+        related_files:
+          type: integer
+        related_files_metadata:
+          type: array
+          items:
+            $ref: '#/components/schemas/RelatedFileMetadata'
+        has_related_context:
+          type: boolean
+          readOnly: true
+      required:
+      - name
+      - related_files
+    RelatedFileMetadata:
+      oneOf:
+      - $ref: '#/components/schemas/FileMetadata'
+      - $ref: '#/components/schemas/RelatedImageMetadata'
+      discriminator:
+        propertyName: type
+        mapping:
+          file: '#/components/schemas/FileMetadata'
+          related_image: '#/components/schemas/RelatedImageMetadata'
+    RelatedImageMetadata:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 1024
+        type:
+          allOf:
+          - $ref: '#/components/schemas/RelatedImageMetadataTypeEnum'
+          default: related_image
+        intrinsic_matrix:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+              format: double
+            maxItems: 3
+            minItems: 3
+          maxItems: 3
+          minItems: 3
+        extrinsic_matrix:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+              format: double
+            maxItems: 4
+            minItems: 4
+          maxItems: 3
+          minItems: 3
+      required:
+      - name
+    RelatedImageMetadataTypeEnum:
+      enum:
+      - related_image
+      type: string
+    FileMetadata:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 1024
+        type:
+          allOf:
+          - $ref: '#/components/schemas/FileMetadataTypeEnum'
+          default: file
+      required:
+      - name
+    FileMetadataTypeEnum:
+      enum:
+      - file
+      type: string
+    Chapter:
+      type: object
+      properties:
+        id:
+          type: integer
+        start:
+          type: integer
+        stop:
+          type: integer
+        metadata:
+          $ref: '#/components/schemas/ChapterMetadata'
+      required:
+      - id
+      - metadata
+      - start
+      - stop
+    ChapterMetadata:
+      type: object
+      properties:
+        title:
+          type: string
+    PatchedJobDataMetaWriteRequest:
+      type: object
+      properties:
+        deleted_frames:
+          type: array
+          items:
+            type: integer
+            minimum: 0
+    PatchedLabeledDataRequest:
+      type: object
+      properties:
+        version:
+          type: integer
+          default: 0
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/LabeledImageRequest'
+          default: []
+        shapes:
+          type: array
+          items:
+            $ref: '#/components/schemas/LabeledShapeRequest'
+          default: []
+        tracks:
+          type: array
+          items:
+            $ref: '#/components/schemas/LabeledTrackRequest'
+          default: []
+        intervals:
+          type: array
+          items:
+            $ref: '#/components/schemas/LabeledIntervalRequest'
+          default: []
+    LabeledIntervalRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+          nullable: true
+        label_id:
+          type: integer
+          minimum: 0
+        group:
+          type: integer
+          minimum: 0
+          nullable: true
+          default: 0
+        source:
+          type: string
+          minLength: 1
+          default: manual
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttributeValRequest'
+          default: []
+        score:
+          type: number
+          format: double
+          maximum: 1
+          minimum: 0
+          default: 1.0
+        start:
+          type: integer
+          minimum: 0
+        stop:
+          type: integer
+          minimum: 0
+          nullable: true
+      required:
+      - label_id
+      - start
+      - stop
+    AttributeValRequest:
+      type: object
+      properties:
+        spec_id:
+          type: integer
+        value:
+          type: string
+          maxLength: 4096
+      required:
+      - spec_id
+      - value
+    LabeledTrackRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+          nullable: true
+        label_id:
+          type: integer
+          minimum: 0
+        group:
+          type: integer
+          minimum: 0
+          nullable: true
+          default: 0
+        source:
+          type: string
+          minLength: 1
+          default: manual
+        frame:
+          type: integer
+          minimum: 0
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttributeValRequest'
+          default: []
+        shapes:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrackedShapeRequest'
+        elements:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubLabeledTrackRequest'
+      required:
+      - frame
+      - label_id
+      - shapes
+    SubLabeledTrackRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+          nullable: true
+        label_id:
+          type: integer
+          minimum: 0
+        group:
+          type: integer
+          minimum: 0
+          nullable: true
+          default: 0
+        source:
+          type: string
+          minLength: 1
+          default: manual
+        frame:
+          type: integer
+          minimum: 0
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttributeValRequest'
+          default: []
+        shapes:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrackedShapeRequest'
+      required:
+      - frame
+      - label_id
+      - shapes
+    TrackedShapeRequest:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/ShapeType'
+        occluded:
+          type: boolean
+          default: false
+        outside:
+          type: boolean
+          default: false
+        z_order:
+          type: integer
+          default: 0
+        rotation:
+          type: number
+          format: double
+          maximum: 360
+          minimum: 0
+          default: 0.0
+        points:
+          type: array
+          items:
+            type: number
+            format: double
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttributeValRequest'
+          default: []
+        id:
+          type: integer
+          nullable: true
+        frame:
+          type: integer
+          minimum: 0
+      required:
+      - frame
+      - type
+    ShapeType:
+      enum:
+      - rectangle
+      - polygon
+      - polyline
+      - points
+      - ellipse
+      - cuboid
+      - mask
+      - skeleton
+      type: string
+    LabeledShapeRequest:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/ShapeType'
+        occluded:
+          type: boolean
+          default: false
+        outside:
+          type: boolean
+          default: false
+        z_order:
+          type: integer
+          default: 0
+        rotation:
+          type: number
+          format: double
+          maximum: 360
+          minimum: 0
+          default: 0.0
+        points:
+          type: array
+          items:
+            type: number
+            format: double
+        id:
+          type: integer
+          nullable: true
+        label_id:
+          type: integer
+          minimum: 0
+        group:
+          type: integer
+          minimum: 0
+          nullable: true
+          default: 0
+        source:
+          type: string
+          minLength: 1
+          default: manual
+        frame:
+          type: integer
+          minimum: 0
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttributeValRequest'
+          default: []
+        score:
+          type: number
+          format: double
+          maximum: 1
+          minimum: 0
+          default: 1.0
+        elements:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubLabeledShapeRequest'
+      required:
+      - frame
+      - label_id
+      - type
+    SubLabeledShapeRequest:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/ShapeType'
+        occluded:
+          type: boolean
+          default: false
+        outside:
+          type: boolean
+          default: false
+        z_order:
+          type: integer
+          default: 0
+        rotation:
+          type: number
+          format: double
+          maximum: 360
+          minimum: 0
+          default: 0.0
+        points:
+          type: array
+          items:
+            type: number
+            format: double
+        id:
+          type: integer
+          nullable: true
+        label_id:
+          type: integer
+          minimum: 0
+        group:
+          type: integer
+          minimum: 0
+          nullable: true
+          default: 0
+        source:
+          type: string
+          minLength: 1
+          default: manual
+        frame:
+          type: integer
+          minimum: 0
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttributeValRequest'
+          default: []
+        score:
+          type: number
+          format: double
+          maximum: 1
+          minimum: 0
+          default: 1.0
+      required:
+      - frame
+      - label_id
+      - type
+    LabeledImageRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+          nullable: true
+        label_id:
+          type: integer
+          minimum: 0
+        group:
+          type: integer
+          minimum: 0
+          nullable: true
+          default: 0
+        source:
+          type: string
+          minLength: 1
+          default: manual
+        frame:
+          type: integer
+          minimum: 0
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttributeValRequest'
+          default: []
+      required:
+      - frame
+      - label_id
+    LabeledDataRequest:
+      type: object
+      properties:
+        version:
+          type: integer
+          default: 0
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/LabeledImageRequest'
+          default: []
+        shapes:
+          type: array
+          items:
+            $ref: '#/components/schemas/LabeledShapeRequest'
+          default: []
+        tracks:
+          type: array
+          items:
+            $ref: '#/components/schemas/LabeledTrackRequest'
+          default: []
+        intervals:
+          type: array
+          items:
+            $ref: '#/components/schemas/LabeledIntervalRequest'
+          default: []
+    AnnotationFileRequest:
+      type: object
+      properties:
+        annotation_file:
+          type: string
+          format: binary
+      required:
+      - annotation_file
+    LabeledData:
+      type: object
+      properties:
+        version:
+          type: integer
+          default: 0
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/LabeledImage'
+          default: []
+        shapes:
+          type: array
+          items:
+            $ref: '#/components/schemas/LabeledShape'
+          default: []
+        tracks:
+          type: array
+          items:
+            $ref: '#/components/schemas/LabeledTrack'
+          default: []
+        intervals:
+          type: array
+          items:
+            $ref: '#/components/schemas/LabeledInterval'
+          default: []
+    LabeledInterval:
+      type: object
+      properties:
+        id:
+          type: integer
+          nullable: true
+        label_id:
+          type: integer
+          minimum: 0
+        group:
+          type: integer
+          minimum: 0
+          nullable: true
+          default: 0
+        source:
+          type: string
+          default: manual
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttributeVal'
+          default: []
+        score:
+          type: number
+          format: double
+          maximum: 1
+          minimum: 0
+          default: 1.0
+        start:
+          type: integer
+          minimum: 0
+        stop:
+          type: integer
+          minimum: 0
+          nullable: true
+      required:
+      - label_id
+      - start
+      - stop
+    AttributeVal:
+      type: object
+      properties:
+        spec_id:
+          type: integer
+        value:
+          type: string
+          maxLength: 4096
+      required:
+      - spec_id
+      - value
+    LabeledTrack:
+      type: object
+      properties:
+        id:
+          type: integer
+          nullable: true
+        label_id:
+          type: integer
+          minimum: 0
+        group:
+          type: integer
+          minimum: 0
+          nullable: true
+          default: 0
+        source:
+          type: string
+          default: manual
+        frame:
+          type: integer
+          minimum: 0
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttributeVal'
+          default: []
+        shapes:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrackedShape'
+        elements:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubLabeledTrack'
+      required:
+      - frame
+      - label_id
+      - shapes
+    SubLabeledTrack:
+      type: object
+      properties:
+        id:
+          type: integer
+          nullable: true
+        label_id:
+          type: integer
+          minimum: 0
+        group:
+          type: integer
+          minimum: 0
+          nullable: true
+          default: 0
+        source:
+          type: string
+          default: manual
+        frame:
+          type: integer
+          minimum: 0
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttributeVal'
+          default: []
+        shapes:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrackedShape'
+      required:
+      - frame
+      - label_id
+      - shapes
+    TrackedShape:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/ShapeType'
+        occluded:
+          type: boolean
+          default: false
+        outside:
+          type: boolean
+          default: false
+        z_order:
+          type: integer
+          default: 0
+        rotation:
+          type: number
+          format: double
+          maximum: 360
+          minimum: 0
+          default: 0.0
+        points:
+          type: array
+          items:
+            type: number
+            format: double
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttributeVal'
+          default: []
+        id:
+          type: integer
+          nullable: true
+        frame:
+          type: integer
+          minimum: 0
+      required:
+      - frame
+      - type
+    LabeledShape:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/ShapeType'
+        occluded:
+          type: boolean
+          default: false
+        outside:
+          type: boolean
+          default: false
+        z_order:
+          type: integer
+          default: 0
+        rotation:
+          type: number
+          format: double
+          maximum: 360
+          minimum: 0
+          default: 0.0
+        points:
+          type: array
+          items:
+            type: number
+            format: double
+        id:
+          type: integer
+          nullable: true
+        label_id:
+          type: integer
+          minimum: 0
+        group:
+          type: integer
+          minimum: 0
+          nullable: true
+          default: 0
+        source:
+          type: string
+          default: manual
+        frame:
+          type: integer
+          minimum: 0
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttributeVal'
+          default: []
+        score:
+          type: number
+          format: double
+          maximum: 1
+          minimum: 0
+          default: 1.0
+        elements:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubLabeledShape'
+      required:
+      - frame
+      - label_id
+      - type
+    SubLabeledShape:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/ShapeType'
+        occluded:
+          type: boolean
+          default: false
+        outside:
+          type: boolean
+          default: false
+        z_order:
+          type: integer
+          default: 0
+        rotation:
+          type: number
+          format: double
+          maximum: 360
+          minimum: 0
+          default: 0.0
+        points:
+          type: array
+          items:
+            type: number
+            format: double
+        id:
+          type: integer
+          nullable: true
+        label_id:
+          type: integer
+          minimum: 0
+        group:
+          type: integer
+          minimum: 0
+          nullable: true
+          default: 0
+        source:
+          type: string
+          default: manual
+        frame:
+          type: integer
+          minimum: 0
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttributeVal'
+          default: []
+        score:
+          type: number
+          format: double
+          maximum: 1
+          minimum: 0
+          default: 1.0
+      required:
+      - frame
+      - label_id
+      - type
+    LabeledImage:
+      type: object
+      properties:
+        id:
+          type: integer
+          nullable: true
+        label_id:
+          type: integer
+          minimum: 0
+        group:
+          type: integer
+          minimum: 0
+          nullable: true
+          default: 0
+        source:
+          type: string
+          default: manual
+        frame:
+          type: integer
+          minimum: 0
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttributeVal'
+          default: []
+      required:
+      - frame
+      - label_id
+    JobRead:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+          readOnly: true
+        id:
+          type: integer
+          readOnly: true
+        task_id:
+          type: integer
+          readOnly: true
+        task_name:
+          type: string
+          nullable: true
+          readOnly: true
+        project_id:
+          type: integer
+          readOnly: true
+          nullable: true
+        project_name:
+          type: string
+          nullable: true
+          readOnly: true
+        assignee:
+          allOf:
+          - $ref: '#/components/schemas/BasicUser'
+          readOnly: true
+          nullable: true
+        guide_id:
+          type: integer
+          readOnly: true
+          nullable: true
+        dimension:
+          type: string
+          readOnly: true
+        mode:
+          type: string
+          readOnly: true
+        media_type:
+          type: string
+          readOnly: true
+        bug_tracker:
+          type: string
+          readOnly: true
+          nullable: true
+          maxLength: 2000
+        status:
+          allOf:
+          - $ref: '#/components/schemas/JobStatus'
+          readOnly: true
+        stage:
+          allOf:
+          - $ref: '#/components/schemas/JobStage'
+          readOnly: true
+        state:
+          allOf:
+          - $ref: '#/components/schemas/OperationStatus'
+          readOnly: true
+        frame_count:
+          type: integer
+          readOnly: true
+        start_frame:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          readOnly: true
+        stop_frame:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          readOnly: true
+        data_chunk_size:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          readOnly: true
+        data_compressed_chunk_type:
+          allOf:
+          - $ref: '#/components/schemas/ChunkType'
+          readOnly: true
+        data_original_chunk_type:
+          allOf:
+          - $ref: '#/components/schemas/ChunkType'
+          readOnly: true
+        created_date:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_date:
+          type: string
+          format: date-time
+          readOnly: true
+        issues:
+          $ref: '#/components/schemas/IssuesSummary'
+        labels:
+          $ref: '#/components/schemas/LabelsSummary'
+        type:
+          allOf:
+          - $ref: '#/components/schemas/JobType'
+          readOnly: true
+        organization:
+          type: integer
+          nullable: true
+          readOnly: true
+        target_storage:
+          allOf:
+          - $ref: '#/components/schemas/Storage'
+          nullable: true
+        source_storage:
+          allOf:
+          - $ref: '#/components/schemas/Storage'
+          nullable: true
+        assignee_updated_date:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        parent_job_id:
+          type: integer
+          nullable: true
+          readOnly: true
+        replicas_count:
+          type: integer
+          readOnly: true
+      required:
+      - issues
+      - labels
+    JobType:
+      enum:
+      - annotation
+      - ground_truth
+      - replica
+      type: string
+    IssuesSummary:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+          readOnly: true
+        count:
+          type: integer
+          readOnly: true
+    OperationStatus:
+      enum:
+      - new
+      - in progress
+      - completed
+      - rejected
+      type: string
+    JobStage:
+      enum:
+      - annotation
+      - validation
+      - acceptance
+      type: string
+    PatchedJobWriteRequest:
+      type: object
+      properties:
+        assignee:
+          type: integer
+          nullable: true
+        stage:
+          $ref: '#/components/schemas/JobStage'
+        state:
+          $ref: '#/components/schemas/OperationStatus'
+    JobWriteRequest:
+      oneOf:
+      - $ref: '#/components/schemas/GroundTruthJobCreateRequest'
+      - $ref: '#/components/schemas/ReplicaJobCreateRequest'
+      discriminator:
+        propertyName: type
+        mapping:
+          ground_truth: '#/components/schemas/GroundTruthJobCreateRequest'
+          replica: '#/components/schemas/ReplicaJobCreateRequest'
+    ReplicaJobCreateRequest:
+      type: object
+      properties:
+        assignee:
+          type: integer
+          nullable: true
+        type:
+          $ref: '#/components/schemas/ReplicaJobCreateTypeEnum'
+        task_id:
+          type: integer
+        parent_job_id:
+          type: integer
+      required:
+      - parent_job_id
+      - task_id
+      - type
+    ReplicaJobCreateTypeEnum:
+      enum:
+      - replica
+      type: string
+    GroundTruthJobCreateRequest:
+      type: object
+      properties:
+        assignee:
+          type: integer
+          nullable: true
+        type:
+          $ref: '#/components/schemas/GroundTruthJobCreateTypeEnum'
+        task_id:
+          type: integer
+        frame_selection_method:
+          $ref: '#/components/schemas/FrameSelectionMethod'
+        frames:
+          type: array
+          items:
+            type: integer
+            minimum: 0
+        frame_count:
+          type: integer
+          minimum: 1
+        frame_share:
+          type: number
+          format: double
+        frames_per_job_count:
+          type: integer
+          minimum: 1
+        frames_per_job_share:
+          type: number
+          format: double
+        random_seed:
+          type: integer
+          minimum: 0
+      required:
+      - task_id
+      - type
+    FrameSelectionMethod:
+      enum:
+      - random_uniform
+      - random_per_job
+      - manual
+      type: string
+    GroundTruthJobCreateTypeEnum:
+      enum:
+      - ground_truth
+      type: string
+    PaginatedJobReadList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobRead'
+    RestAuthDetail:
+      type: object
+      properties:
+        detail:
+          type: string
+          readOnly: true
+    Token:
+      type: object
+      properties:
+        key:
+          type: string
+          maxLength: 40
+      required:
+      - key
+    LoginSerializerExRequest:
+      type: object
+      properties:
+        username:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 1
+      required:
+      - password
