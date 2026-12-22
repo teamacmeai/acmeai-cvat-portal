@@ -5,6 +5,7 @@ build/
 coverage/
 *.tsbuildinfo
 .vite/
+graphify-out/
 
 # Python (services/workflow)
 __pycache__/
