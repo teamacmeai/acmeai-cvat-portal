@@ -1,3 +1,6 @@
+import { BrowserRouter } from 'react-router-dom';
+import { AppRouter } from './app/AppRouter';
+import { AuthProvider } from './features/auth';
 import { DevUiPage } from './ui';
 
 export function App() {
@@ -6,8 +9,10 @@ export function App() {
   }
 
   return (
-    <main>
-      <h1>AcmeAI CVAT Portal</h1>
-    </main>
+    <BrowserRouter>
+      <AuthProvider>
+        <AppRouter />
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
