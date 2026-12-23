@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import type { Folder, Project } from '../../domain';
 import { Button, Input } from '../../ui';
 import { useAuth } from '../auth';
+import { TasksPage } from '../tasks';
 
 export function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -136,6 +137,8 @@ export function ProjectDetailPage() {
           ))}
         </ul>
       )}
+
+      <TasksPage projectId={projectId} />
     </section>
   );
 }

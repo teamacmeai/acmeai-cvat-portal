@@ -1,17 +1,9 @@
 import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { LoginPage } from '../features/auth';
 import { ProjectDetailPage, ProjectsPage } from '../features/projects';
+import { TasksPage } from '../features/tasks';
 import { AppShell } from './AppShell';
 import { ProtectedRoute } from './ProtectedRoute';
-
-function ProjectsPlaceholder() {
-  return <h1>Projects</h1>;
-}
-
-function ProjectDetailPlaceholder() {
-  const { id } = useParams();
-  return <h1>Project {id}</h1>;
-}
 
 function JobEditorPlaceholder() {
   const { id, jobId } = useParams();
@@ -30,6 +22,8 @@ export function AppRouter() {
         <Route element={<AppShell />}>
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/projects/:id" element={<ProjectDetailPage />} />
+          <Route path="/tasks" element={<TasksPage />} />
+          <Route path="/tasks/:id" element={<JobEditorPlaceholder />} />
           <Route path="/tasks/:id/jobs/:jobId" element={<JobEditorPlaceholder />} />
         </Route>
       </Route>
