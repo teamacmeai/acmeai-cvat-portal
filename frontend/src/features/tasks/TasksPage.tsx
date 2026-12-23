@@ -64,10 +64,19 @@ export function TasksPage({ projectId, folderId, onOpenTask }: TasksPageProps) {
     [tasks, filters],
   );
 
-  function handleOpen(task: Task) {
+  async function handleOpen(task: Task) {
     if (onOpenTask) {
       onOpenTask(task);
       return;
+    }
+    try {
+      const jobs = await api.listJobs(task.id);
+      if (jobs.length > 0) {
+        navigate(`/tasks/${task.id}/jobs/${jobs[0].id}`);
+        return;
+      }
+    } catch {
+      // Fall back to task route if job lookup fails
     }
     navigate(`/tasks/${task.id}`);
   }
