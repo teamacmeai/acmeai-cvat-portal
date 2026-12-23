@@ -24,7 +24,9 @@ export interface AnnotationApi {
   // Projects & Folders
   listProjects(): Promise<Project[]>;
   getProject(projectId: number): Promise<Project>;
+  createProject(name: string): Promise<Project>;
   listFolders(projectId: number): Promise<Folder[]>;
+  createFolder(projectId: number, name: string, parentId?: string | null): Promise<Folder>;
 
   // Tasks & Jobs
   listTasks(projectId?: number, folderId?: string): Promise<Task[]>;

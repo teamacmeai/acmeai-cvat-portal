@@ -138,6 +138,53 @@ export class MockApi implements AnnotationApi {
     return clone(this.folders.filter((f) => f.projectId === projectId));
   }
 
+  async createProject(name: string): Promise<Project> {
+    await this.simulateNetwork();
+    const trimmed = name.trim();
+    if (!trimmed) {
+      throw new Error('Project name is required');
+    }
+    const now = new Date().toISOString();
+    const nextId = this.projects.reduce((max, p) => Math.max(max, p.id), 0) + 1;
+    const created: Project = {
+      id: nextId,
+      name: trimmed,
+      owner: this.currentUser,
+      assignee: null,
+      status: 'annotation',
+      createdDate: now,
+      updatedDate: now,
+      dimension: '2d',
+    };
+    this.projects.push(created);
+    return clone(created);
+  }
+
+  async createFolder(
+    projectId: number,
+    name: string,
+    parentId?: string | null,
+  ): Promise<Folder> {
+    await this.simulateNetwork();
+    const trimmed = name.trim();
+    if (!trimmed) {
+      throw new Error('Folder name is required');
+    }
+    const projectExists = this.projects.some((p) => p.id === projectId);
+    if (!projectExists) {
+      throw new Error(`Project ${projectId} not found`);
+    }
+    const created: Folder = {
+      id: `folder-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      name: trimmed,
+      projectId,
+      parentId: parentId ?? null,
+      taskCount: 0,
+    };
+    this.folders.push(created);
+    return clone(created);
+  }
+
   async listTasks(projectId?: number, folderId?: string): Promise<Task[]> {
     await this.simulateNetwork();
     return clone(

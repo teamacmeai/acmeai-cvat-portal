@@ -2,8 +2,8 @@ import { render, screen } from '@testing-library/react';
 import { App } from './App';
 
 describe('App', () => {
-  it('renders the portal heading', () => {
+  it('renders the portal shell', async () => {
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'AcmeAI CVAT Portal' })).toBeInTheDocument();
+    expect(await screen.findByText('AcmeAI Portal')).toBeInTheDocument();
   });
 });

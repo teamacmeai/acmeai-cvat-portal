@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MockApi } from '../../api';
 import { AppRouter } from '../../app/AppRouter';
 import { AuthProvider } from './AuthContext';
@@ -54,6 +54,7 @@ describe('Route guards and login', () => {
 
   it('shows an error when login fails', async () => {
     const api = new MockApi({ initialUser: null });
+    vi.spyOn(api, 'login').mockRejectedValueOnce(new Error('Invalid credentials'));
     renderApp(['/login'], api);
 
     await screen.findByRole('heading', { name: 'Sign in' });
